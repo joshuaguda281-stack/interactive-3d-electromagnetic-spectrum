@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Science Gothic";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  font-stretch: 50% 200%;
+  src: url("@fontsource-variable/science-gothic/files/science-gothic-latin-wdth-normal.woff2") format("woff2");
+}
+
+/* Phones on their side, and other very low windows. */
+@custom-variant short (@media (max-height: 560px));
+
+@theme {
+  --font-sans: "Science Gothic", "Bahnschrift", "DIN Alternate", sans-serif;
+  --color-ink: var(--ink);
+  --color-page: var(--page);
+}
+
+/*
+ * --page follows the wavelength and is written by script on every change.
+ * --ink is whichever of black and white reads better on it.
+ */
+:root {
+  --page: rgb(192 192 192);
+  --ink: #060606;
+  --margin: clamp(16px, 2.6vw, 40px);
+  --strip: 62px;
+  --names: 44px;
+  --lens: 64px;
+  --header: 60px;
+}
+
+:root[data-dark] {
+  --ink: #fff;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--page);
+}
+
+body {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-stretch: 84%;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--page);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * The scene melts into the page at the bottom, and just below the header at the
+ * top, so models that grow past the frame never end up behind the controls.
+ */
+.scene {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--header) * 0.7),
+    #000 calc(var(--header) * 1.15),
+    #000 calc(100% - 20px),
+    transparent
+  );
+}
+
+.scene[data-held] {
+  cursor: grabbing;
+}
+
+/* Labels pinned to things in the scene. They are either there or not, never half faded. */
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.16s ease-out,
+    visibility 0.16s;
+}
+
+.tag[data-shown] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.notes {
+  animation: arrive 0.28s ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The scale is black on its pale half and white on its dark half, whatever the page is doing. */
+.needle {
+  position: absolute;
+  inset-block: -9px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #000;
+  pointer-events: none;
+}
+
+.magnifier {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease-out,
+    visibility 0.2s;
+}
+
+.magnifier .lens {
+  transform: scaleX(0.05);
+  transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.magnifier[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.magnifier[data-open] .lens {
+  transform: none;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --strip: 54px;
+    --lens: 50px;
+  }
+}
+
+/* Short windows give the scene priority. */
+@media (max-height: 700px) and (min-width: 768px) {
+  :root {
+    --strip: 50px;
+    --names: 38px;
+    --lens: 54px;
+  }
+}
+
+@media (max-height: 560px) {
+  :root {
+    --strip: 44px;
+    --names: 34px;
+    --lens: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
